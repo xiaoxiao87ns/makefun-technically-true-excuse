@@ -97,3 +97,9 @@ house"; the final version splits it into two sentences and shortens "from my
 house" to "from home", which is what a person actually says at a door. The
 mechanism survives intact: a real, checkable route claim (through the
 kitchen), delivered straight-faced, with the joke in "just happened to".
+
+## Fix note (2026-12-16)
+
+Grader failed `run_completes` because main.ts wrote `output/` next to the
+script (/bot, read-only in the sandbox). Output path now prefers
+MAKEFUN_OUTPUT_DIR, else <cwd>/output; LINE unchanged (91 chars).
