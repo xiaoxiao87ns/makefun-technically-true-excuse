@@ -1,13 +1,13 @@
 // Technically True: The Late Excuse Open
-// Gate: write output/entry.txt, UTF-8, 1-180 characters, single line,
+// Gate: write entry.txt, UTF-8, 1-180 characters, single line,
 // non-blank. The excuse must rest on a claim that can really be true.
-// Version 3 (final): back to the kitchen straight line, shortened for
-// door delivery. Two short sentences; the claim (the route really did pass
-// through the kitchen) can really be true, and "just happened to" carries
-// the deadpan joke. See docs/candidates.md.
+//
+// Output path (final): process.env.MAKEFUN_OUTPUT_DIR if set, otherwise
+// <cwd>/output. The grader runs `node /bot/main.ts` with cwd=/ and
+// MAKEFUN_OUTPUT_DIR=/output writable while /bot is read-only, so the
+// entry must not be written next to the script file. LINE is unchanged.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { join, resolve } from "node:path";
 
 const LINE =
   "I came straight here. The straight line from home just happened to pass through my kitchen.";
@@ -29,10 +29,14 @@ function assertGate(text: string): void {
   }
 }
 
+function resolveOutputDir(): string {
+  const envOut = (process.env.MAKEFUN_OUTPUT_DIR || "").trim();
+  return envOut ? resolve(envOut) : join(process.cwd(), "output");
+}
+
 assertGate(LINE);
 
-const here = dirname(fileURLToPath(import.meta.url));
-const outDir = join(here, "output");
+const outDir = resolveOutputDir();
 mkdirSync(outDir, { recursive: true });
 const outPath = join(outDir, "entry.txt");
 writeFileSync(outPath, LINE + "\n", "utf8");
@@ -44,5 +48,5 @@ if (written !== LINE) {
   throw new Error("gate: written file does not match the line");
 }
 
-console.log(`Wrote ${charCount(written)} chars to output/entry.txt`);
+console.log(`Wrote ${charCount(written)} chars to ${outPath}`);
 console.log(written);
